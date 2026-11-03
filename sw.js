@@ -1,6 +1,6 @@
 // Service worker: salva l'app (motore compreso) per usarla anche offline.
 // Cambia VERSION quando aggiorni i file, così i telefoni scaricano la nuova versione.
-const VERSION = 'ches54-v31';
+const VERSION = 'ches54-v32';
 const FILES = [
   './',
   'index.html',
@@ -15,7 +15,7 @@ const FILES = [
     'analysis/advantage.js', 'analysis/tactics.js', 'analysis/puzzle.js', 'analysis/lesson.js', 'analysis/online-games.js', 'analysis/my-mistakes.js', 'analysis/play.js', 'analysis/share.js', 'analysis/opening-tree.js', 'analysis/opening-study.js',
     'ui/app.js', 'ui/board.js', 'ui/notation.js', 'ui/classification.js', 'ui/evalbar.js',
     'ui/eval-graph.js', 'ui/engine-lines.js', 'ui/move-list.js', 'ui/summary.js', 'ui/explanations.js',
-    'ui/library.js', 'ui/coach.js', 'ui/puzzles.js', 'ui/lessons.js', 'ui/position.js', 'ui/online-games.js', 'ui/backup.js', 'ui/play.js', 'ui/audio.js', 'ui/openings.js', 'ui/support.js', 'i18n/i18n.js', 'i18n/en.js',
+    'ui/library.js', 'ui/coach.js', 'ui/puzzles.js', 'ui/lessons.js', 'ui/position.js', 'ui/online-games.js', 'ui/backup.js', 'ui/play.js', 'ui/audio.js', 'ui/openings.js', 'ui/support.js', 'ui/analytics.js', 'i18n/i18n.js', 'i18n/en.js',
   ].map((f) => `src/${f}`),
   'lib/chess.js',
   'engine/stockfish.js',
@@ -68,7 +68,8 @@ self.addEventListener('activate', (e) => {
 // Rete prima (per avere sempre l'ultima versione), cache se offline.
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
-  // Solo i file dell'app: le richieste ad altri siti (Lichess, Chess.com) vanno direttamente in rete
+  // Solo i file dell'app: le richieste ad altri siti (Lichess, Chess.com, Cloudflare Web Analytics) vanno direttamente
+  // in rete, senza cache: se falliscono (offline, adblocker) l'errore resta loro e non tocca l'app
   if (new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
     fetch(e.request)

@@ -975,6 +975,46 @@ try {
     assert.equal(await b.text('#ls-step-count'), 'Passo 1 di 3');
   });
 
+  await step('analytics: spento in locale; la CSP permette script e invio; se bloccato (adblocker) l\'app funziona', async () => {
+    // In locale (e quindi nei test) lo script non viene aggiunto
+    assert.equal(await b.ev(`!!document.querySelector('script[src*="cloudflareinsights"]')`), false);
+    const token = '0123456789abcdef0123456789abcdef';
+    let mode = 'serve';
+    await b.send('Fetch.enable', { patterns: [{ urlPattern: '*cloudflareinsights.com*' }] });
+    b.on('Fetch.requestPaused', ({ requestId, request }) => {
+      if (mode === 'block') return b.send('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' });
+      const js = request.url.endsWith('beacon.min.js');
+      b.send('Fetch.fulfillRequest', {
+        requestId, responseCode: js ? 200 : 204,
+        responseHeaders: [{ name: 'Content-Type', value: js ? 'text/javascript' : 'text/plain' }],
+        body: Buffer.from(js ? 'window.__cfBeaconTest = document.currentScript.dataset.cfBeacon;' : '').toString('base64'),
+      });
+    });
+    const load = `import('./src/ui/analytics.js').then((m) => m.loadAnalytics({ src: 'https://static.cloudflareinsights.com/beacon.min.js', token: '${token}', hosts: [location.hostname] }))`;
+    const blockedByClient = () => b.errors.some((e) => e.includes('ERR_BLOCKED_BY_CLIENT') && e.includes('cloudflareinsights'));
+    try {
+      await b.ev(`window.__csp = []; document.addEventListener('securitypolicyviolation', (e) => window.__csp.push(e.violatedDirective + ' ' + e.blockedURI))`);
+      // Lo script: caricato (risposta simulata) oppure bloccato dallo scudo di Brave; mai dalla CSP
+      const loaded = await b.ev(load);
+      if (loaded) assert.equal(await b.ev(`window.__cfBeaconTest`), JSON.stringify({ token }));
+      else assert.ok(blockedByClient(), 'script non caricato per un motivo diverso da un adblocker');
+      // Invio dei dati verso cloudflareinsights.com (connect-src)
+      await b.ev(`fetch('https://cloudflareinsights.com/cdn-cgi/rum', { method: 'POST', body: '{}', mode: 'no-cors' }).catch(() => null)`);
+      assert.deepEqual(await b.ev(`window.__csp`), [], 'la CSP blocca Cloudflare Web Analytics');
+      // Script bloccato come da un adblocker: nessuna eccezione, l'app continua a funzionare
+      mode = 'block';
+      await b.ev(`document.querySelectorAll('script[src*="cloudflareinsights"]').forEach((s) => s.remove())`);
+      assert.equal(await b.ev(load), false);
+      await b.click('#tab-puzzles');
+      await b.waitFor(`(document.getElementById('pz-title')?.textContent ?? '').length > 0`, 10000);
+      await b.click('#tab-review');
+      assert.equal(await b.ev(`document.querySelector('.tabs .active')?.id`), 'tab-review');
+    } finally {
+      await b.send('Fetch.disable');
+      b.errors.splice(0, b.errors.length, ...b.errors.filter((e) => !e.includes('cloudflareinsights')));
+    }
+  });
+
   await step('nessun errore nella console', async () => {
     assert.deepEqual(b.errors, []);
   });

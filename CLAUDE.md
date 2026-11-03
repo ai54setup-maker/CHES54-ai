@@ -251,6 +251,21 @@ le spiegazioni torneranno in fase 4, derivate solo dalle linee del motore.
 - Stato al 2026-10-22: i due sponsor (Piadineria Morgan, Scaroni A. Srl) sono visibili con link, loghi (WebP da PNG dati dall'utente, solo ridimensionati) e descrizioni provvisorie ricavate dalle informazioni dell'utente: in attesa delle frasi definitive.
 - test:ui simula sponsors.json (Fetch + `Network.setBypassServiceWorker`): scheda con logo e senza, stessa altezza, rel dei link.
 
+### Cloudflare Web Analytics (2026-11-03)
+- Hosting reale: **Cloudflare Pages** (progetto ches54-ai, push su main = pubblicazione), dominio ches54.com dietro Cloudflare.
+- `src/ui/analytics.js`: `shouldLoadAnalytics(cfg, hostname)` (pura) + `loadAnalytics()` chiamata da app.js all'avvio. Aggiunge lo
+  script ufficiale `https://static.cloudflareinsights.com/beacon.min.js` con `data-cf-beacon='{"token": "…"}'` **solo** se
+  `UI_CONFIG.analytics.token` è un token valido (32 caratteri esadecimali) e l'host è ches54.com / www.ches54.com: mai in
+  locale, nei test o nell'anteprima `*.pages.dev`. Token vuoto = spento. Scelto il caricamento da JS invece del tag fisso
+  per non contare le visite di sviluppo e tenere affidabile il controllo "nessun errore nella console".
+- CSP: in più solo `https://static.cloudflareinsights.com` (script-src) e `https://cloudflareinsights.com` (connect-src);
+  `test/analytics.test.mjs` controlla l'elenco esatto. Il service worker non tocca le richieste verso altri domini.
+- test:ui "analytics": Brave (il browser dei test) blocca cloudflareinsights con il suo scudo (`ERR_BLOCKED_BY_CLIENT`), quindi
+  il test accetta "caricato" o "bloccato da adblocker", ma mai una violazione CSP; poi simula il blocco e controlla che l'app
+  funzioni. Controprova fatta: togliendo il dominio dalla CSP il test fallisce.
+- Testi: Informazioni › Privacy, README («Privacy»), pagina Sostieni ("Nessun tracciamento personale"). Nessun cookie, nessun
+  altro tracciamento.
+
 ### Audio e nome CHES54.com (2026-10-22)
 - Nome visibile **CHES54.com** (prima CHES54.ai): titolo, logo testuale, manifest, Informazioni, PGN della sezione Gioca,
   `logo-CHES54.svg/png`. I backup esportati con `app: 'CHES54.ai'` restano importabili (`OLD_APPS` in backup.js).

@@ -40,6 +40,7 @@ import { mistakesFromReview, mergeMistakes } from '../analysis/my-mistakes.js';
 import { loadMistakes, saveMistakes } from './puzzles.js';
 import { BACKUP_KEYS, makeBackup, readBackup, backupFileName } from './backup.js';
 import { SupportPage } from './support.js';
+import { loadAnalytics } from './analytics.js';
 
 const $ = (id) => document.getElementById(id);
 const colorName = (c) => t(c === 'w' ? 'Bianco' : 'Nero');
@@ -56,6 +57,7 @@ const store = {
 setLang(detectLang(store.get('lang', ''), navigator.languages ?? [navigator.language]));
 document.documentElement.lang = getLang();
 translateDom(document.body);
+loadAnalytics(UI_CONFIG.analytics);
 
 const pickNum = (key, allowed, fallback) => {
   const v = Number(store.get(key, fallback));

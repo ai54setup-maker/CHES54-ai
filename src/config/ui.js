@@ -147,6 +147,13 @@ export const UI_CONFIG = Object.freeze({
     donateUrl: 'https://buymeacoffee.com/54aisetup',
     sponsorsUrl: 'data/sponsors/sponsors.json',
   }),
+  // Cloudflare Web Analytics (conteggio anonimo delle visite): token dal pannello di Cloudflare, vuoto = spento.
+  // Si carica solo su questi indirizzi, mai in locale, nei test o nell'anteprima di Cloudflare Pages.
+  analytics: Object.freeze({
+    token: '',
+    hosts: Object.freeze(['ches54.com', 'www.ches54.com']),
+    src: 'https://static.cloudflareinsights.com/beacon.min.js',
+  }),
   storagePrefix: 'ches54:',
   toastMs: 1800,
 });

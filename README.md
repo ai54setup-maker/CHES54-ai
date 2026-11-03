@@ -228,6 +228,16 @@ e ID della stessa partita su chessgames.com), poi lancia `npm run build:examples
 le confronta mossa per mossa, controlla legalità e risultato, calcola l'apertura e aggiorna `index.json`, `games/` e
 `SOURCES.md`. Se le fonti non concordano la partita viene esclusa, con il motivo. Infine `npm test`.
 
+## Privacy
+
+- Nessun account e nessun cookie. Partite, progressi e preferenze restano nel browser (memoria locale del sito); anche
+  Stockfish gira sul dispositivo.
+- Per contare le visite in forma aggregata il sito pubblicato (ches54.com) usa **Cloudflare Web Analytics**, senza cookie e
+  senza profilazione. Lo script si carica solo su ches54.com (`UI_CONFIG.analytics` in `src/config/ui.js`): non in locale né
+  nei test. Se un adblocker lo blocca, l'app funziona normalmente.
+- Solo usando «Le mie partite» il nome utente scritto viene inviato a Lichess o Chess.com. I link della pagina «Sostieni
+  CHES54» portano a siti esterni con le loro regole sulla privacy.
+
 ## Crediti e licenze
 
 CHES54.com è software libero, distribuito con licenza **GNU GPL versione 3** ([`LICENSE`](LICENSE)).
