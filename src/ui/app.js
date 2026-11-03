@@ -41,6 +41,7 @@ import { loadMistakes, saveMistakes } from './puzzles.js';
 import { BACKUP_KEYS, makeBackup, readBackup, backupFileName } from './backup.js';
 import { SupportPage } from './support.js';
 import { loadAnalytics } from './analytics.js';
+import { registerServiceWorker } from './update.js';
 
 const $ = (id) => document.getElementById(id);
 const colorName = (c) => t(c === 'w' ? 'Bianco' : 'Nero');
@@ -1774,6 +1775,4 @@ render();
 showSectionView();
 openSharedReview();
 
-if ('serviceWorker' in navigator && window.isSecureContext) {
-  navigator.serviceWorker.register('./sw.js').catch(() => { /* offline non disponibile */ });
-}
+registerServiceWorker($('update-bar'));

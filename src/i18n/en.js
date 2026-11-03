@@ -492,4 +492,6 @@ export const EN = Object.freeze({
   "Sostieni CHES54.": "Support CHES54.",
   "Il sito è gratuito e lo resterà. Se ti è utile puoi offrirmi un caffè per coprire il dominio e il tempo di sviluppo.": "The site is free and will stay free. If you find it useful, you can buy me a coffee to cover the domain and development time.",
   "Un progetto gratuito e indipendente": "A free and independent project",
+  "Nuova versione disponibile": "New version available",
+  "Aggiorna": "Update",
 });

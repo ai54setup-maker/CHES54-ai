@@ -268,6 +268,25 @@ le spiegazioni torneranno in fase 4, derivate solo dalle linee del motore.
 - Testi: Informazioni › Privacy, README («Privacy»), pagina Sostieni ("Nessun tracciamento personale"). Nessun cookie, nessun
   altro tracciamento.
 
+### Service worker "cache prima" e aggiornamenti (2026-11-03)
+- Misura su ches54.com (browser pulito, CDP con pagina + service worker + worker): prima visita ~7,4 MB (stockfish.wasm 5,4 MB
+  compresso); con il vecchio "rete prima" ogni visita successiva faceva **80 richieste** di verifica (ETag/304, ~0,35 MB) e
+  riscriveva tutta la cache (motore compreso). Dopo: **0 richieste** per i file dell'app nelle visite successive.
+- `sw.js`: install con `new Request(f, { cache: 'no-cache' })` (mai copie vecchie dalla cache HTTP), **niente skipWaiting**
+  in install; fetch = cache della VERSION corrente, poi rete + salvataggio per i file non in FILES (es. PGN della libreria);
+  navigazioni → `./` (mai `index.html`, che su Pages è un redirect). Altri domini e richieste non GET non vengono toccati.
+- `src/ui/update.js` (`registerServiceWorker`): versione nuova installata e in attesa → barra `#update-bar` "Nuova versione
+  disponibile · Aggiorna" → `postMessage('skipWaiting')` → `controllerchange` → ricarica (solo dopo il tocco, non alla prima
+  installazione). `reg.update()` quando l'app torna in primo piano. Se si ignora la barra, la versione nuova parte quando
+  tutte le schede/l'app vengono chiuse.
+- **Test contro le dimenticanze**: `test/sw.test.mjs` fallisce se un file servito è cambiato rispetto all'ultimo commit che ha
+  modificato VERSION ma VERSION è uguale. test:ui "aggiornamento": riscrive sw.js con VERSION diversa, aspetta la barra,
+  tocca Aggiorna e controlla che resti solo la cache nuova (sw.js ripristinato nel `finally`).
+- Cloudflare: Pages tiene i file sulla sua CDN fino al deploy successivo e manda `max-age=0, must-revalidate` + ETag.
+  La documentazione di Pages sconsiglia Cache Rules sul dominio personalizzato (file vecchi dopo un deploy, redirect rotti):
+  **nessuna Cache Rule** (i nostri file non hanno l'hash nel nome). "Cache hit rate" basso nel pannello del dominio = normale
+  per Pages. Purge cache solo se dopo un deploy compaiono file vecchi.
+
 ### Audio e nome CHES54.com (2026-10-22)
 - Nome visibile **CHES54.com** (prima CHES54.ai): titolo, logo testuale, manifest, Informazioni, PGN della sezione Gioca,
   `logo-CHES54.svg/png`. I backup esportati con `app: 'CHES54.ai'` restano importabili (`OLD_APPS` in backup.js).

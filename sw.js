@@ -1,6 +1,7 @@
-// Service worker: salva l'app (motore compreso) per usarla anche offline.
-// Cambia VERSION quando aggiorni i file, così i telefoni scaricano la nuova versione.
-const VERSION = 'ches54-v33';
+// Service worker: salva l'app (motore compreso) e la serve dalla cache ("cache prima"): apertura immediata, uguale
+// online e offline. Cambia VERSION quando aggiorni i file: il browser ricontrolla sw.js a ogni apertura (no-cache in
+// _headers), scarica la versione nuova in background e l'app mostra "Nuova versione disponibile · Aggiorna".
+const VERSION = 'ches54-v34';
 const FILES = [
   './',
   'index.html',
@@ -15,7 +16,7 @@ const FILES = [
     'analysis/advantage.js', 'analysis/tactics.js', 'analysis/puzzle.js', 'analysis/lesson.js', 'analysis/online-games.js', 'analysis/my-mistakes.js', 'analysis/play.js', 'analysis/share.js', 'analysis/opening-tree.js', 'analysis/opening-study.js',
     'ui/app.js', 'ui/board.js', 'ui/notation.js', 'ui/classification.js', 'ui/evalbar.js',
     'ui/eval-graph.js', 'ui/engine-lines.js', 'ui/move-list.js', 'ui/summary.js', 'ui/explanations.js',
-    'ui/library.js', 'ui/coach.js', 'ui/puzzles.js', 'ui/lessons.js', 'ui/position.js', 'ui/online-games.js', 'ui/backup.js', 'ui/play.js', 'ui/audio.js', 'ui/openings.js', 'ui/support.js', 'ui/analytics.js', 'i18n/i18n.js', 'i18n/en.js',
+    'ui/library.js', 'ui/coach.js', 'ui/puzzles.js', 'ui/lessons.js', 'ui/position.js', 'ui/online-games.js', 'ui/backup.js', 'ui/play.js', 'ui/audio.js', 'ui/openings.js', 'ui/support.js', 'ui/analytics.js', 'ui/update.js', 'i18n/i18n.js', 'i18n/en.js',
   ].map((f) => `src/${f}`),
   'lib/chess.js',
   'engine/stockfish.js',
@@ -47,14 +48,23 @@ const FILES = [
 
 // Immagini degli sponsor visibili, lette da sponsors.json: si aggiungono sponsor senza modificare questo file
 function sponsorImages(cache) {
-  return fetch('data/sponsors/sponsors.json')
+  return fetch('data/sponsors/sponsors.json', { cache: 'no-cache' })
     .then((r) => r.json())
-    .then((d) => cache.addAll(d.sponsors.filter((s) => s.hidden !== true).flatMap((s) => [s.logo, s.photo]).filter(Boolean).map((f) => `data/sponsors/${f}`)))
+    .then((d) => cache.addAll(d.sponsors.filter((s) => s.hidden !== true).flatMap((s) => [s.logo, s.photo]).filter(Boolean).map((f) => fresh(`data/sponsors/${f}`))))
     .catch(() => {}); // un'immagine mancante non deve bloccare l'installazione
 }
 
+// In installazione ogni file viene chiesto al server ("no-cache"): mai una copia vecchia dalla memoria del browser
+const fresh = (f) => new Request(f, { cache: 'no-cache' });
+
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES).then(() => sponsorImages(c))).then(() => self.skipWaiting()));
+  // Niente skipWaiting qui: la versione nuova aspetta che l'utente tocchi "Aggiorna" (messaggio sotto), così una pagina
+  // aperta non si ritrova con file di due versioni diverse. Alla prima installazione si attiva subito comunque.
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES.map(fresh)).then(() => sponsorImages(c))));
+});
+
+self.addEventListener('message', (e) => {
+  if (e.data === 'skipWaiting') self.skipWaiting();
 });
 
 self.addEventListener('activate', (e) => {
@@ -65,21 +75,20 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// Rete prima (per avere sempre l'ultima versione), cache se offline.
+// Cache prima: i file dell'app vengono dalla cache di questa VERSION (una sola versione coerente, nessuna richiesta al
+// server); quelli non ancora in cache (es. le partite della libreria) si scaricano e si salvano al primo uso.
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   // Solo i file dell'app: le richieste ad altri siti (Lichess, Chess.com, Cloudflare Web Analytics) vanno direttamente
   // in rete, senza cache: se falliscono (offline, adblocker) l'errore resta loro e non tocca l'app
   if (new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(
-    fetch(e.request)
-      .then((res) => {
-        if (res.ok && new URL(e.request.url).origin === location.origin) {
-          const copy = res.clone();
-          caches.open(VERSION).then((c) => c.put(e.request, copy));
-        }
-        return res;
-      })
-      .catch(() => caches.match(e.request, { ignoreSearch: true })),
-  );
+  e.respondWith(caches.open(VERSION).then(async (cache) => {
+    // Apertura della pagina (anche con ?section=… o #r=…): sempre la pagina principale salvata
+    const key = e.request.mode === 'navigate' ? './' : e.request;
+    const hit = await cache.match(key, { ignoreSearch: true });
+    if (hit) return hit;
+    const res = await fetch(e.request);
+    if (res.ok && !res.redirected) cache.put(e.request, res.clone());
+    return res;
+  }));
 });

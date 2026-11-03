@@ -1057,3 +1057,14 @@ button { font: inherit; color: inherit; }
 .sp-about .toolbar { margin-top: 8px; }
 .topbar .support-btn { display: none; }
 @media (max-width: 860px) { .topbar .support-btn { display: grid; } }
+
+/* ---------- Aggiornamento dell'app ---------- */
+.update-bar {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 101;
+  display: flex; align-items: center; gap: 14px; max-width: calc(100vw - 32px);
+  padding: 8px 8px 8px 18px; border-radius: 999px; background: var(--card-solid); color: var(--text);
+  border: 1px solid var(--accent); box-shadow: var(--shadow); font-weight: 600;
+}
+.update-bar[hidden] { display: none; }
+.update-bar .btn { min-height: 40px; padding: 8px 16px; border-radius: 999px; white-space: nowrap; }
+@media (max-width: 860px) { .update-bar { bottom: calc(var(--bottom-nav-h) + 12px + env(safe-area-inset-bottom)); } }

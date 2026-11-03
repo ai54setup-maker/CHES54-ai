@@ -8,7 +8,7 @@
 // Avvia server.py su una porta libera, apre l'app e verifica i flussi principali.
 
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer } from 'node:net';
@@ -1020,6 +1020,32 @@ try {
   });
 
   // Ultima prova: spegne davvero il server (l'emulazione "offline" del browser non vale per il service worker).
+  await step('aggiornamento: VERSION nuova → barra "Nuova versione disponibile" → Aggiorna → versione nuova attiva', async () => {
+    await b.waitFor(`navigator.serviceWorker && navigator.serviceWorker.controller !== null`, 30000);
+    const caches = `caches.keys()`;
+    const before = await b.ev(caches);
+    assert.equal(await b.ev(`document.getElementById('update-bar').hidden`), true);
+    const swFile = join(root, 'sw.js');
+    const original = readFileSync(swFile, 'utf8');
+    try {
+      // "Pubblico" una versione nuova: stesso sw.js con VERSION diversa
+      writeFileSync(swFile, original.replace(/^const VERSION = '[^']+';/m, "const VERSION = 'ches54-test-update';"));
+      await b.ev(`navigator.serviceWorker.getRegistration().then((r) => r.update())`);
+      await b.waitFor(`!document.getElementById('update-bar').hidden`, 30000);
+      assert.equal(await b.text('#update-bar span'), 'Nuova versione disponibile');
+      // Finché non si tocca "Aggiorna" resta attiva la versione vecchia (nessun miscuglio di file)
+      assert.deepEqual(await b.ev(`navigator.serviceWorker.getRegistration().then((r) => [!!r.waiting, r.active.scriptURL.endsWith('sw.js')])`), [true, true]);
+      await shot('23-update-bar');
+      await b.realClick('#update-bar [data-update]');
+      await b.waitFor(`document.readyState === 'complete' && !!document.querySelector('.tabs .active')`, 15000);
+      await b.waitFor(`caches.keys().then((k) => k.length === 1 && k[0] === 'ches54-test-update')`, 15000);
+      assert.equal(await b.ev(`document.getElementById('update-bar').hidden`), true);
+      assert.notDeepEqual(before, ['ches54-test-update']);
+    } finally {
+      writeFileSync(swFile, original);
+    }
+  });
+
   await step('offline: a server spento lezioni, problemi e motore funzionano dalla cache', async () => {
     await b.waitFor(`navigator.serviceWorker && navigator.serviceWorker.controller !== null`, 30000);
     server.kill();
