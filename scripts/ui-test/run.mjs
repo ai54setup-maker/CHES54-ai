@@ -986,8 +986,8 @@ try {
       const js = request.url.endsWith('beacon.min.js');
       b.send('Fetch.fulfillRequest', {
         requestId, responseCode: js ? 200 : 204,
-        responseHeaders: [{ name: 'Content-Type', value: js ? 'text/javascript' : 'text/plain' }],
-        body: Buffer.from(js ? 'window.__cfBeaconTest = document.currentScript.dataset.cfBeacon;' : '').toString('base64'),
+        responseHeaders: [{ name: 'Content-Type', value: js ? 'text/javascript' : 'text/plain' }, { name: 'Access-Control-Allow-Origin', value: '*' }],
+        body: Buffer.from(js ? 'window.__cfBeaconTest = document.querySelector("script[data-cf-beacon]").dataset.cfBeacon;' : '').toString('base64'),
       });
     });
     const load = `import('./src/ui/analytics.js').then((m) => m.loadAnalytics({ src: 'https://static.cloudflareinsights.com/beacon.min.js', token: '${token}', hosts: [location.hostname] }))`;

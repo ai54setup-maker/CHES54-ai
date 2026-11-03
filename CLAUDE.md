@@ -254,9 +254,11 @@ le spiegazioni torneranno in fase 4, derivate solo dalle linee del motore.
 ### Cloudflare Web Analytics (2026-11-03)
 - Hosting reale: **Cloudflare Pages** (progetto ches54-ai, push su main = pubblicazione), dominio ches54.com dietro Cloudflare.
 - `src/ui/analytics.js`: `shouldLoadAnalytics(cfg, hostname)` (pura) + `loadAnalytics()` chiamata da app.js all'avvio. Aggiunge lo
-  script ufficiale `https://static.cloudflareinsights.com/beacon.min.js` con `data-cf-beacon='{"token": "…"}'` **solo** se
+  script ufficiale `https://static.cloudflareinsights.com/beacon.min.js` (`type="module"`, come lo snippet del 2026-11) con
+  `data-cf-beacon='{"token": "…"}'` **solo** se
   `UI_CONFIG.analytics.token` è un token valido (32 caratteri esadecimali) e l'host è ches54.com / www.ches54.com: mai in
-  locale, nei test o nell'anteprima `*.pages.dev`. Token vuoto = spento. Scelto il caricamento da JS invece del tag fisso
+  locale, nei test o nell'anteprima `*.pages.dev`. Token vuoto = spento. Nel pannello: "Enable with JS Snippet
+  installation" (non l'inserimento automatico, che conterebbe due volte, né "excluding EU", che escluderebbe quasi tutti). Scelto il caricamento da JS invece del tag fisso
   per non contare le visite di sviluppo e tenere affidabile il controllo "nessun errore nella console".
 - CSP: in più solo `https://static.cloudflareinsights.com` (script-src) e `https://cloudflareinsights.com` (connect-src);
   `test/analytics.test.mjs` controlla l'elenco esatto. Il service worker non tocca le richieste verso altri domini.

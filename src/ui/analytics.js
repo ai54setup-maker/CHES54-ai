@@ -9,15 +9,15 @@ export function shouldLoadAnalytics(cfg, hostname) {
 }
 
 /**
- * Aggiunge lo script ufficiale (stesso file e stessi attributi del tag di Cloudflare:
- * <script defer src="…/beacon.min.js" data-cf-beacon='{"token": "…"}'>).
+ * Aggiunge lo script ufficiale (stesso file e stessi attributi dello snippet di Cloudflare:
+ * <script type='module' src='…/beacon.min.js' data-cf-beacon='{"token": "…"}'>).
  * @returns {Promise<boolean>} true se lo script è stato caricato, false se non serve o non è arrivato (bloccato, offline)
  */
 export function loadAnalytics(cfg, hostname = location.hostname) {
   if (!shouldLoadAnalytics(cfg, hostname)) return Promise.resolve(false);
   return new Promise((resolve) => {
     const s = document.createElement('script');
-    s.defer = true;
+    s.type = 'module'; // come lo snippet ufficiale (il file risponde con CORS, necessario per i moduli)
     s.src = cfg.src;
     s.dataset.cfBeacon = JSON.stringify({ token: cfg.token });
     s.onload = () => resolve(true);

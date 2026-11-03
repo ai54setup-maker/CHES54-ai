@@ -150,7 +150,7 @@ export const UI_CONFIG = Object.freeze({
   // Cloudflare Web Analytics (conteggio anonimo delle visite): token dal pannello di Cloudflare, vuoto = spento.
   // Si carica solo su questi indirizzi, mai in locale, nei test o nell'anteprima di Cloudflare Pages.
   analytics: Object.freeze({
-    token: '',
+    token: '9afdef6c211b458ba5f947f7aeb10581',
     hosts: Object.freeze(['ches54.com', 'www.ches54.com']),
     src: 'https://static.cloudflareinsights.com/beacon.min.js',
   }),
