@@ -287,6 +287,21 @@ le spiegazioni torneranno in fase 4, derivate solo dalle linee del motore.
   **nessuna Cache Rule** (i nostri file non hanno l'hash nel nome). "Cache hit rate" basso nel pannello del dominio = normale
   per Pages. Purge cache solo se dopo un deploy compaiono file vecchi.
 
+### Pubblicazione pulita, 404, robots, privacy (2026-12-21)
+- Pages pubblica la cartella **`dist/`** creata da `scripts/build-site.mjs` (impostazioni Pages: build command
+  `node scripts/build-site.mjs`, output `dist`): tutto il progetto tranne i file di lavoro (`EXCLUDED`: CLAUDE.md, README,
+  script, test, docs, server locale…). Il sorgente completo resta pubblico su GitHub. `test/build-site.test.mjs` controlla
+  che ci siano tutti i file di `FILES` di sw.js e nessun file di lavoro. **File nuovo da pubblicare = niente da fare; file di
+  lavoro nuovo nella radice = aggiungerlo a `EXCLUDED`.**
+- `404.html` (+ `404.css`, niente CSS inline): con questo file Pages risponde 404 agli indirizzi inesistenti invece di
+  mostrare la home. Con il service worker installato le navigazioni vanno comunque a `./`.
+- `robots.txt` e `sitemap.xml` (home + sezioni con `?section=`).
+- Informazioni › "Chi gestisce il sito": titolare Aldimiro Scaroni, contatto aldimiro@scaroni.it, hosting Cloudflare.
+- Cloudflare (pannello, 2026-12-21): TLS minimo 1.2, Always Use HTTPS, DNSSEC, Redirect Rule www → ches54.com (301, query
+  conservata), DNS anti-spoofing (SPF `-all`, DMARC `p=reject`, DKIM vuoto). Rinnovo automatico dei domini lasciato spento
+  di proposito dall'utente.
+- test:ui "analytics" fallisce con Chrome normale (non Brave) anche prima di queste modifiche: da rivedere a parte.
+
 ### Audio e nome CHES54.com (2026-10-22)
 - Nome visibile **CHES54.com** (prima CHES54.ai): titolo, logo testuale, manifest, Informazioni, PGN della sezione Gioca,
   `logo-CHES54.svg/png`. I backup esportati con `app: 'CHES54.ai'` restano importabili (`OLD_APPS` in backup.js).

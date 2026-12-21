@@ -1,0 +1,30 @@
+/* Stile della pagina 404.html (senza CSS inline, come il resto del sito) */
+@font-face {
+  font-family: "Inter";
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/fonts/inter-latin.woff2") format("woff2");
+}
+html, body { height: 100%; margin: 0; }
+body {
+  display: grid;
+  place-items: center;
+  background: #060b18;
+  color: #e9f1ff;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  text-align: center;
+  padding: 24px;
+  box-sizing: border-box;
+}
+h1 { font-size: 1.6rem; margin: 16px 0 8px; }
+p { color: #8a9ab8; margin: 6px 0; }
+.btn {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  background: #2ee6ff;
+  color: #03141f;
+  font-weight: 700;
+  text-decoration: none;
+}
