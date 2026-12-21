@@ -1,7 +1,7 @@
 // Service worker: salva l'app (motore compreso) e la serve dalla cache ("cache prima"): apertura immediata, uguale
 // online e offline. Cambia VERSION quando aggiorni i file: il browser ricontrolla sw.js a ogni apertura (no-cache in
 // _headers), scarica la versione nuova in background e l'app mostra "Nuova versione disponibile · Aggiorna".
-const VERSION = 'ches54-v34';
+const VERSION = 'ches54-v35';
 const FILES = [
   './',
   'index.html',
